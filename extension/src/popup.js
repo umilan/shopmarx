@@ -73,7 +73,9 @@ async function init() {
   saved = findByUrl(products, draft.url) ?? null;
   // A page only remembered in the background (Visited) is not saved yet: it starts with the
   // lists used last time and Save, and stays in Visited when saved.
-  const visitedOnly = saved !== null && listsOf(saved).length === 1 && listsOf(saved)[0] === VISITED_LIST_ID;
+  // (Lists deleted since do not count.)
+  const realLists = saved ? listsOf(saved).filter((id) => id !== VISITED_LIST_ID && lists.some((list) => list.id === id)) : [];
+  const visitedOnly = saved !== null && listsOf(saved).includes(VISITED_LIST_ID) && realLists.length === 0;
   if (visitedOnly) saved = null;
   images = [...new Set([saved?.image, ...draft.images].filter(Boolean))];
 
