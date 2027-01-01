@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ShopMarx privacy policy</title>
+<meta name="description" content="Privacy policy of the ShopMarx browser extension and web app: what it stores, when it reads pages, which services receive data, and how to delete it.">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#111412);--ink:light-dark(#111,#f1f3f1);--mute:light-dark(#555,#b2b8b3);--line:light-dark(#ddd,#343a36);--acc:light-dark(#2b7544,#95baa1);--soft:light-dark(#eaf1ec,#1b2a20)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+main{max-width:760px;margin:auto;padding:48px 20px 80px}
+h1{font-size:clamp(32px,6vw,44px);line-height:1.05;margin:0 0 8px}
+h2{font-size:22px;line-height:1.25;margin:40px 0 8px}
+p,ul{margin:0 0 14px}ul{padding-left:20px}li{margin-bottom:6px}
+a{color:var(--acc)}.mute{color:var(--mute)}
+.sum{background:var(--soft);border-radius:10px;padding:20px 22px 8px;margin:28px 0}
+dl{margin:0;border-top:1px solid var(--line)}
+dl div{display:grid;grid-template-columns:170px minmax(0,1fr);gap:4px 20px;padding:12px 0;border-bottom:1px solid var(--line)}
+dt{font-weight:600}dd{margin:0}
+@media(max-width:560px){dl div{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<main>
+<h1>ShopMarx privacy policy</h1>
+<p class="mute">Effective 1 January 2027. Covers the ShopMarx Chrome extension and web app.</p>
+
+<div class="sum">
+<ul>
+<li>Your items are stored in your browser. They leave it only if you turn on sync or choose a backup folder.</li>
+<li>Shop pages are read only when you ask, or for optional features you turn on.</li>
+<li>There are no ads, no analytics, and your data is never sold.</li>
+</ul>
+</div>
+
+<h2>What ShopMarx stores</h2>
+<ul>
+<li><b>Your collection:</b> product links, shop names, product names, pictures, prices, price history, lists, notes and related dates.</li>
+<li><b>Settings:</b> such as currency, theme, and where the price or name appears on a shop's pages.</li>
+<li><b>Visited products (off by default):</b> if you turn this on, product pages you visit are added to a Visited list with the time of the visit. Private windows are ignored. Items that are only in Visited are removed after the number of days you choose. You can pause this, turn it off or clear the list at any time.</li>
+<li><b>Sign-in details, if you use sync:</b> your Google name and email address, or your Dropbox account name, and the tokens that keep you signed in. ShopMarx never sees your Google or Dropbox password.</li>
+</ul>
+
+<h2>When ShopMarx reads web pages</h2>
+<p>When you open ShopMarx on a page, or save from the right-click menu or with the shortcut, it reads the product's name, picture, price and currency from that tab. Access to other shop pages is optional. Chrome asks you first, and it is used to check prices, complete links you added, copy pictures and remember visited products. You can withdraw it in Chrome's extension settings.</p>
+<p>With Visited turned on, pages you open are checked on your device to see whether they show a product. Only product pages are saved.</p>
+
+<h2>Services that receive data</h2>
+<dl>
+<div><dt>Google and Firebase</dt><dd>Only if you sign in with Google. Google handles the sign-in. Firebase Authentication keeps your basic profile (such as name, email address and profile picture), and Firebase Realtime Database keeps your collection, including notes and Visited items. Database rules let each account read and write only its own collection. <a href="https://firebase.google.com/support/privacy">Firebase privacy</a></dd></div>
+<div><dt>Dropbox</dt><dd>Only if you connect it. Your collection and small copies of product pictures are kept in the ShopMarx app folder of your own Dropbox. ShopMarx cannot see your other Dropbox files. <a href="https://www.dropbox.com/privacy">Dropbox privacy</a></dd></div>
+<div><dt>Shops</dt><dd>Loading product pictures, checking prices or reading a saved link sends a normal web request to the shop or its picture host, which can see your IP address. Price checks are sent without your shop cookies.</dd></div>
+<div><dt>Frankfurter</dt><dd>Provides currency exchange rates. It receives no information about your items, only a normal web request.</dd></div>
+</dl>
+<p style="margin-top:14px">Data is sent to these services over encrypted connections, except when a shop's own link uses plain HTTP. As with any hosted service, the developer administers the Firebase project and could technically access synced data. It is accessed only to provide support you ask for, to keep the service secure, or where the law requires it.</p>
+
+<h2>How data is used</h2>
+<p>Data is used only to save, organize, price-check and sync your products. It is not sold, used for advertising or credit decisions, or shared with anyone other than the services above.</p>
+<p>ShopMarx's use of information received from Google APIs and Chrome adheres to the <a href="https://developer.chrome.com/docs/webstore/program-policies/limited-use">Chrome Web Store User Data Policy</a>, including the Limited Use requirements.</p>
+
+<h2>Keeping and deleting data</h2>
+<ul>
+<li><b>On your device:</b> delete items in ShopMarx, or remove the extension to delete its browser data. For the web app, clear the site's data in your browser. Backup files you created stay where you saved them.</li>
+<li><b>In your account:</b> synced data stays until it is deleted. Items you delete are removed at the next sync; a technical ID and deletion time remain so they do not come back from another device. Signing out does not delete the account copy. To delete your account and everything in it, contact the developer.</li>
+<li><b>In Dropbox:</b> disconnecting leaves the files in place. Delete the ShopMarx folder under Apps in your Dropbox to remove them.</li>
+</ul>
+<p>You can export your whole collection as a JSON file at any time. You can also contact the developer to ask for access to your account data, or for its correction or deletion.</p>
+
+<h2>Changes and contact</h2>
+<p>Changes to this policy will be posted on this page with a new effective date.</p>
+<p>ShopMarx is developed by <a href="https://github.com/umilan">umilan</a>. For privacy questions and deletion requests, use the developer contact email on the ShopMarx page in the Chrome Web Store.</p>
+</main>
+</body>
+</html>
