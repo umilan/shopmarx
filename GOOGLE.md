@@ -32,6 +32,7 @@ of Google's recommended, non-sensitive Drive scopes, so it needs no security ass
 **Client ID** goes into `google-config.js`. Under **Authorized redirect URIs**, one for
 each:
 
+- the Chrome Web Store copy (Item ID `fodkiiffjogkldnkffpcbhmigdhgjejm`): `https://fodkiiffjogkldnkffpcbhmigdhgjejm.chromiumapp.org/`
 - each extension ID: `https://<extension-id>.chromiumapp.org/` (the ID is on the ShopMarx
   card in `chrome://extensions`; the Chrome Web Store copy has its own ID, shown in the
   developer dashboard)

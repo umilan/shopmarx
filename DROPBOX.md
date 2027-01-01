@@ -17,6 +17,7 @@ For everyone to use the built-in app: add each extension's redirect URI (the Chr
    - The **App key** is the one built into `sync.js` (or paste your own app's in **Manage setup**).
    - Under **OAuth 2 → Allow public clients (Implicit Grant & PKCE)**, choose **Allow**.
    - Under **OAuth 2 → Redirect URIs**, add both:
+     - the Chrome Web Store copy (Item ID `fodkiiffjogkldnkffpcbhmigdhgjejm`): `https://fodkiiffjogkldnkffpcbhmigdhgjejm.chromiumapp.org/dropbox`
      - the extension's: `https://<extension-id>.chromiumapp.org/dropbox` — the ID is on the ShopMarx card in `chrome://extensions`
      - the web app's page, e.g. `https://umilan.github.io/shopmarx/extension/src/dashboard.html` (exactly, lowercase path included; the Connect Dropbox dialog shows the address to use)
 5. Reload ShopMarx in `chrome://extensions` (the manifest gained the `identity` permission).
