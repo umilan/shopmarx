@@ -49,12 +49,12 @@ dt{font-weight:600}dd{margin:0}
 
 <h2>Services that receive data</h2>
 <dl>
-<div><dt>Google and Firebase</dt><dd>Only if you sign in with Google. Google handles the sign-in. Firebase Authentication keeps your basic profile (such as name, email address and profile picture), and Firebase Realtime Database keeps your collection, including notes and Visited items. Database rules let each account read and write only its own collection. <a href="https://firebase.google.com/support/privacy">Firebase privacy</a></dd></div>
+<div><dt>Google</dt><dd>Only if you sign in with Google. Google handles the sign-in and tells ShopMarx your name and email address. Your collection and small copies of product pictures are kept in ShopMarx's hidden app folder in your own Google Drive, and count toward your Drive storage. ShopMarx cannot see your other Drive files. <a href="https://policies.google.com/privacy">Google privacy</a></dd></div>
 <div><dt>Dropbox</dt><dd>Only if you connect it. Your collection and small copies of product pictures are kept in the ShopMarx app folder of your own Dropbox. ShopMarx cannot see your other Dropbox files. <a href="https://www.dropbox.com/privacy">Dropbox privacy</a></dd></div>
 <div><dt>Shops</dt><dd>Loading product pictures, checking prices or reading a saved link sends a normal web request to the shop or its picture host, which can see your IP address. Price checks are sent without your shop cookies.</dd></div>
 <div><dt>Frankfurter</dt><dd>Provides currency exchange rates. It receives no information about your items, only a normal web request.</dd></div>
 </dl>
-<p style="margin-top:14px">Data is sent to these services over encrypted connections, except when a shop's own link uses plain HTTP. As with any hosted service, the developer administers the Firebase project and could technically access synced data. It is accessed only to provide support you ask for, to keep the service secure, or where the law requires it.</p>
+<p style="margin-top:14px">Data is sent to these services over encrypted connections, except when a shop's own link uses plain HTTP. ShopMarx has no server of its own: synced data goes only to your own Google Drive or Dropbox, and the developer cannot see it.</p>
 
 <h2>How data is used</h2>
 <p>Data is used only to save, organize, price-check and sync your products. It is not sold, used for advertising or credit decisions, or shared with anyone other than the services above.</p>
@@ -63,10 +63,10 @@ dt{font-weight:600}dd{margin:0}
 <h2>Keeping and deleting data</h2>
 <ul>
 <li><b>On your device:</b> delete items in ShopMarx, or remove the extension to delete its browser data. For the web app, clear the site's data in your browser. Backup files you created stay where you saved them.</li>
-<li><b>In your account:</b> synced data stays until it is deleted. Items you delete are removed at the next sync; a technical ID and deletion time remain so they do not come back from another device. Signing out does not delete the account copy. To delete your account and everything in it, contact the developer.</li>
+<li><b>In Google Drive:</b> items you delete are removed at the next sync; a technical ID and deletion time remain so they do not come back from another device. Signing out leaves the files in place. To remove them, open Google Drive → Settings → Manage apps → ShopMarx → Options → Delete hidden app data.</li>
 <li><b>In Dropbox:</b> disconnecting leaves the files in place. Delete the ShopMarx folder under Apps in your Dropbox to remove them.</li>
 </ul>
-<p>You can export your whole collection as a JSON file at any time. You can also contact the developer to ask for access to your account data, or for its correction or deletion.</p>
+<p>You can export your whole collection as a JSON file at any time. For any privacy question, you can contact the developer.</p>
 
 <h2>Changes and contact</h2>
 <p>Changes to this policy will be posted on this page with a new effective date.</p>

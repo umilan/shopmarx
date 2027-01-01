@@ -1,11 +1,13 @@
-// Small copies of the item pictures, kept in Dropbox (Apps/<app>/thumbs/) and on each
-// device (IndexedDB), so pictures show offline and survive the shop removing them.
+// Small copies of the item pictures, kept in Dropbox (Apps/<app>/thumbs/) and/or the
+// person's Google Drive (ShopMarx's hidden app folder, cloud.js), and on each device
+// (IndexedDB), so pictures show offline and survive the shop removing them.
 // A copy is named after its picture's address, so a changed picture simply gets a new
 // file and copies no item points to any more are deleted. The extension makes the copies
 // (it may read pictures from any shop it has access to); every device downloads the ones
 // it lacks, which is how the web app gets them.
 
 import { getState } from './store.js';
+import { driveThumbs } from './cloud.js';
 import { apiResponse, dropboxStatus } from './sync.js';
 
 const FOLDER = '/thumbs';
@@ -77,46 +79,57 @@ export function onThumbsChange(callback) {
   here.addEventListener('changed', later);
 }
 
-// Brings Dropbox and this device to the pictures the items use now. One run at a time per
-// browser; a run already going covers this call.
+// Brings Dropbox and/or Google Drive, and this device, to the pictures the items use now.
+// One run at a time per browser; a run already going covers this call.
 export function syncThumbs() {
   return navigator.locks.request(LOCK, { ifAvailable: true }, async (lock) => {
-    if (!lock || (await dropboxStatus()).state !== 'on') return;
+    if (!lock) return;
+    const places = [];
+    for (const place of [dropboxThumbs, driveThumbs]) if (await place.on().catch(() => false)) places.push(place);
+    if (!places.length) return;
     const { products } = await getState();
     const wanted = new Map();
     for (const product of products) if (product.image) wanted.set(await nameOf(product.image), product.image);
-    const [local, remote] = await Promise.all([allLocal(), listRemote()]);
-
-    const pending = [...wanted];
-    const worker = async () => {
-      for (let next = pending.shift(); next; next = pending.shift()) {
-        const [name, url] = next;
-        try {
-          if (await bring(name, url, local.get(name), remote)) notify();
-        } catch (error) {
-          console.error(error);
-        }
+    for (const place of places) {
+      try {
+        await syncPlace(place, wanted);
+      } catch (error) {
+        console.error(error);
       }
-    };
-    await Promise.all(Array.from({ length: AT_ONCE }, worker));
-
-    // Copies of pictures no item uses any more.
-    const unused = [...remote].filter((name) => !wanted.has(name));
-    if (unused.length) await removeRemote(unused);
-    const gone = [...local.keys()].filter((name) => !wanted.has(name));
+    }
+    const gone = [...(await allLocal()).keys()].filter((name) => !wanted.has(name));
     for (const name of gone) await removeLocal(name);
     if (gone.length) notify();
   });
 }
 
+async function syncPlace(place, wanted) {
+  const [local, remote] = await Promise.all([allLocal(), place.list()]);
+  const pending = [...wanted];
+  const worker = async () => {
+    for (let next = pending.shift(); next; next = pending.shift()) {
+      const [name, url] = next;
+      try {
+        if (await bring(place, name, url, local.get(name), remote)) notify();
+      } catch (error) {
+        console.error(error);
+      }
+    }
+  };
+  await Promise.all(Array.from({ length: AT_ONCE }, worker));
+  // Copies of pictures no item uses any more.
+  const unused = [...remote.keys()].filter((name) => !wanted.has(name));
+  if (unused.length) await place.remove(unused, remote);
+}
+
 // Gets one copy to both places. True when this device gained a copy.
-async function bring(name, url, held, remote) {
+async function bring(place, name, url, held, remote) {
   if (held?.blob) {
-    if (!remote.has(name)) await uploadThumb(name, held.blob);
+    if (!remote.has(name)) await place.upload(name, held.blob);
     return false;
   }
   if (remote.has(name)) {
-    const blob = await downloadThumb(name);
+    const blob = await place.download(name, remote);
     if (!blob) return false;
     await putLocal(name, { url, blob, at: Date.now() });
     return true;
@@ -125,7 +138,7 @@ async function bring(name, url, held, remote) {
   const blob = await makeThumb(url);
   await putLocal(name, { url, blob, at: Date.now() });
   if (!blob) return false;
-  await uploadThumb(name, blob);
+  await place.upload(name, blob);
   return true;
 }
 
@@ -155,37 +168,38 @@ export async function retryFailedThumbs() {
 
 // Dropbox
 
-async function listRemote() {
-  const names = new Set();
-  let response = await apiResponse('https://api.dropboxapi.com/2/files/list_folder', { body: JSON.stringify({ path: FOLDER }), json: true });
-  if (response.status === 409) return names; // No folder yet.
-  for (;;) {
-    if (!response.ok) throw new Error(`Dropbox list: ${response.status}`);
-    const page = await response.json();
-    for (const entry of page.entries) if (entry['.tag'] === 'file') names.add(entry.name);
-    if (!page.has_more) return names;
-    response = await apiResponse('https://api.dropboxapi.com/2/files/list_folder/continue', { body: JSON.stringify({ cursor: page.cursor }), json: true });
-  }
-}
-
-async function downloadThumb(name) {
-  const response = await apiResponse('https://content.dropboxapi.com/2/files/download', { arg: { path: `${FOLDER}/${name}` } });
-  if (response.status === 409) return null; // Deleted in between.
-  if (!response.ok) throw new Error(`Dropbox download: ${response.status}`);
-  return new Blob([await response.arrayBuffer()], { type: 'image/webp' });
-}
-
-async function uploadThumb(name, blob) {
-  const response = await apiResponse('https://content.dropboxapi.com/2/files/upload', {
-    arg: { path: `${FOLDER}/${name}`, mode: 'overwrite', mute: true },
-    body: blob,
-    contentType: 'application/octet-stream',
-  });
-  if (!response.ok) throw new Error(`Dropbox upload: ${response.status}`);
-}
-
-async function removeRemote(names) {
-  const entries = names.map((name) => ({ path: `${FOLDER}/${name}` }));
-  const response = await apiResponse('https://api.dropboxapi.com/2/files/delete_batch', { body: JSON.stringify({ entries }), json: true });
-  if (!response.ok) throw new Error(`Dropbox delete: ${response.status}`);
-}
+const dropboxThumbs = {
+  on: async () => (await dropboxStatus()).state === 'on',
+  // name → true, for every copy.
+  async list() {
+    const names = new Map();
+    let response = await apiResponse('https://api.dropboxapi.com/2/files/list_folder', { body: JSON.stringify({ path: FOLDER }), json: true });
+    if (response.status === 409) return names; // No folder yet.
+    for (;;) {
+      if (!response.ok) throw new Error(`Dropbox list: ${response.status}`);
+      const page = await response.json();
+      for (const entry of page.entries) if (entry['.tag'] === 'file') names.set(entry.name, true);
+      if (!page.has_more) return names;
+      response = await apiResponse('https://api.dropboxapi.com/2/files/list_folder/continue', { body: JSON.stringify({ cursor: page.cursor }), json: true });
+    }
+  },
+  async download(name) {
+    const response = await apiResponse('https://content.dropboxapi.com/2/files/download', { arg: { path: `${FOLDER}/${name}` } });
+    if (response.status === 409) return null; // Deleted in between.
+    if (!response.ok) throw new Error(`Dropbox download: ${response.status}`);
+    return new Blob([await response.arrayBuffer()], { type: 'image/webp' });
+  },
+  async upload(name, blob) {
+    const response = await apiResponse('https://content.dropboxapi.com/2/files/upload', {
+      arg: { path: `${FOLDER}/${name}`, mode: 'overwrite', mute: true },
+      body: blob,
+      contentType: 'application/octet-stream',
+    });
+    if (!response.ok) throw new Error(`Dropbox upload: ${response.status}`);
+  },
+  async remove(names) {
+    const entries = names.map((name) => ({ path: `${FOLDER}/${name}` }));
+    const response = await apiResponse('https://api.dropboxapi.com/2/files/delete_batch', { body: JSON.stringify({ entries }), json: true });
+    if (!response.ok) throw new Error(`Dropbox delete: ${response.status}`);
+  },
+};
