@@ -4,7 +4,7 @@
 // works as before (this device, Dropbox sync).
 export const FIREBASE = {
   // Project settings → General → Web API key.
-  apiKey: '',
+  apiKey: 'AIzaSyAiFjvsRGgzcCVybnz7llxM_50yb_SX8po',
   // Realtime Database → Data: the address at the top, e.g.
   // https://shopmarx-12345-default-rtdb.europe-west1.firebasedatabase.app
   databaseURL: '',
