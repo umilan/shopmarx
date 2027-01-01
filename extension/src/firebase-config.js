@@ -9,5 +9,5 @@ export const FIREBASE = {
   // https://shopmarx-12345-default-rtdb.europe-west1.firebasedatabase.app
   databaseURL: '',
   // Authentication → Sign-in method → Google → Web SDK configuration → Web client ID.
-  googleClientId: '',
+  googleClientId: '1028141894047-lkvg0a601prh1ipci7fli2i5jqfsir08.apps.googleusercontent.com',
 };
