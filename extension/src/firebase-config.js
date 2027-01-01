@@ -7,7 +7,7 @@ export const FIREBASE = {
   apiKey: 'AIzaSyAiFjvsRGgzcCVybnz7llxM_50yb_SX8po',
   // Realtime Database → Data: the address at the top, e.g.
   // https://shopmarx-12345-default-rtdb.europe-west1.firebasedatabase.app
-  databaseURL: '',
+  databaseURL: 'https://shopmarx-4ebb0-default-rtdb.europe-west1.firebasedatabase.app',
   // Authentication → Sign-in method → Google → Web SDK configuration → Web client ID.
   googleClientId: '1028141894047-lkvg0a601prh1ipci7fli2i5jqfsir08.apps.googleusercontent.com',
 };
