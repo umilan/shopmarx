@@ -23,11 +23,14 @@ const WEB = Boolean(globalThis.shopMarksWeb);
 let accessToken = null;
 let accessTokenExpires = 0;
 
-// The Dropbox app key (App Console → your app → App key) is asked for in the dashboard and
-// kept on this device. It is public (PKCE), so storing it is fine. Setup: DROPBOX.md.
+// ShopMarx's own Dropbox app, so anyone can just click Connect Dropbox. An app key is public
+// (PKCE, no secret), so it is fine in the code. Manage setup in the dashboard can still put
+// another app's key on this device (DROPBOX.md); Reset to default goes back to this one.
+const BUILT_IN_APP_KEY = 'tlc5a18y7uyk5zw';
+
 export async function dropboxAppKey() {
   const { [APP_KEY]: key } = await chrome.storage.local.get(APP_KEY);
-  return key ?? '';
+  return key || BUILT_IN_APP_KEY;
 }
 
 export async function saveDropboxAppKey(key) {
@@ -106,8 +109,8 @@ export async function disconnectDropbox() {
   await chrome.storage.local.remove(KEY);
 }
 
-// Back to the first-time state: no app key, no sign-in, no half-finished sign-in. The file
-// in Dropbox is not touched.
+// Back to the first-time state: ShopMarx's own app key, no sign-in, no half-finished
+// sign-in. The file in Dropbox is not touched.
 export async function resetDropbox() {
   accessToken = null;
   accessTokenExpires = 0;

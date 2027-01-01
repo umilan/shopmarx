@@ -4,13 +4,17 @@ ShopMarx keeps one file, `Apps/ShopMarx/shopmarks.json`, in your Dropbox. Every 
 
 ## One-time setup
 
+ShopMarx has its own Dropbox app built in (App key `tlc5a18y7uyk5zw`, in `extension/src/sync.js`), so users just click **Dropbox sync → Connect**. The steps below are for the owner of that app, or for anyone who wants their own app (settings → Dropbox ⋯ → **Manage setup**).
+
+For everyone to use the built-in app: add each extension's redirect URI (the Chrome Web Store copy's ID included) and the web app's below, and **Apply for production** in the App Console (a development app is limited to a few users).
+
 ### 1. Create the Dropbox app
 
 1. Open the [Dropbox App Console](https://www.dropbox.com/developers/apps) and click **Create app**.
 2. Choose **Scoped access** and **App folder**, and name it (e.g. `ShopMarx`). Dropbox creates `Apps/ShopMarx/` for it (an app made before the rename may be called `ShopMarks`; that works just the same); ShopMarx can see nothing else in your Dropbox.
 3. **Permissions** tab: tick `files.content.read` and `files.content.write` (`account_info.read` is on already), then **Submit**.
 4. **Settings** tab:
-   - Keep the **App key** at hand: the first time you choose **Sync with Dropbox**, ShopMarx asks for it.
+   - The **App key** is the one built into `sync.js` (or paste your own app's in **Manage setup**).
    - Under **OAuth 2 → Allow public clients (Implicit Grant & PKCE)**, choose **Allow**.
    - Under **OAuth 2 → Redirect URIs**, add both:
      - the extension's: `https://<extension-id>.chromiumapp.org/dropbox` — the ID is on the ShopMarx card in `chrome://extensions`
@@ -19,7 +23,7 @@ ShopMarx keeps one file, `Apps/ShopMarx/shopmarks.json`, in your Dropbox. Every 
 
 ### 2. Put the web app online
 
-The web app is the dashboard page itself, so any static hosting works. With GitHub Pages: repository **Settings → Pages → Deploy from a branch → `main` / root**. After a minute it is at `https://umilan.github.io/shopmarx/` (the address must match the redirect URI above). The App key is public (it is a "public client"), so it is not a secret; ShopMarx stores it on each device after you paste it once.
+The web app is the dashboard page itself, so any static hosting works. With GitHub Pages: repository **Settings → Pages → Deploy from a branch → `main` / root**. After a minute it is at `https://umilan.github.io/shopmarx/` (the address must match the redirect URI above). The App key is public (it is a "public client"), so it is not a secret.
 
 ### 3. Connect each device
 

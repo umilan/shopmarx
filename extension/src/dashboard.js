@@ -2623,7 +2623,7 @@ async function refreshDropbox() {
   const on = status.state === 'on';
   if (dropboxBusy) setStatus('dropbox', 'busy', 'Syncing…', 'Syncing with Dropbox');
   else if (!on) {
-    setStatus('dropbox', 'off', key ? 'Not connected · click to connect' : 'Off · click to set up', 'Connect Dropbox to keep items in sync across devices');
+    setStatus('dropbox', 'off', 'Off · click to connect', 'Connect Dropbox to keep items in sync across devices');
   } else if (status.failed) setStatus('dropbox', 'error', 'Last sync failed · click to retry', 'Try syncing with Dropbox again');
   else setStatus('dropbox', 'on', `${status.name} · ${status.lastSync ? `synced ${ago(status.lastSync)}` : 'not synced yet'}`, 'Sync with Dropbox now');
   // The ⋯ once there is a setup; Sync now and Stop sync only while connected.
@@ -2706,10 +2706,9 @@ async function connectToDropbox(again = false) {
     await runSync(true);
   } catch (error) {
     console.error(error);
-    // Usually a setup step is missing (the redirect URI, public clients) or the key is wrong:
-    // show the steps again so it can be fixed and retried.
-    toast('Dropbox sign-in did not finish. Check the steps and try again.');
-    connectToDropbox(true);
+    // Closing Dropbox's window ends up here too. With ShopMarx's own app there is nothing
+    // to set up; Manage setup (⋯) still shows the steps for an app of one's own.
+    toast('Dropbox sign-in did not finish. Try again.');
   }
 }
 
