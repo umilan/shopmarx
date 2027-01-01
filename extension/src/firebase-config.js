@@ -1,0 +1,13 @@
+// The Firebase project ShopMarx accounts live in (FIREBASE.md has the setup). None of these
+// are secrets: they name the project and the Google sign-in client, and the database rules
+// decide who may read what. While apiKey is empty, the Account row is hidden and ShopMarx
+// works as before (this device, Dropbox sync).
+export const FIREBASE = {
+  // Project settings → General → Web API key.
+  apiKey: '',
+  // Realtime Database → Data: the address at the top, e.g.
+  // https://shopmarx-12345-default-rtdb.europe-west1.firebasedatabase.app
+  databaseURL: '',
+  // Authentication → Sign-in method → Google → Web SDK configuration → Web client ID.
+  googleClientId: '',
+};

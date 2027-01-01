@@ -1,6 +1,7 @@
 import { startBackup } from './backup.js';
 import { fillDetails } from './fill.js';
 import { startDropboxSync, syncNow } from './sync.js';
+import { startCloudSync, syncCloud } from './cloud.js';
 import { syncThumbs } from './thumbs.js';
 import { extractFromTab } from './page.js';
 import { findByUrl, forgetOldVisits, getState, rememberVisit, saveProduct, setPriceSpot, setTitleSpot, updateProduct, visitDays, visitsPaused } from './store.js';
@@ -15,12 +16,14 @@ const SYNC_EVERY_MINUTES = 5;
 // ShopMarx page is open.
 startBackup();
 startDropboxSync(afterSync);
+startCloudSync(afterSync);
 
 // Also every few minutes, so links shared from the iPhone arrive with no ShopMarx page open.
 chrome.alarms.get(SYNC_ALARM).then((alarm) => alarm || chrome.alarms.create(SYNC_ALARM, { periodInMinutes: SYNC_EVERY_MINUTES }));
 chrome.alarms.onAlarm.addListener((alarm) => {
   if (alarm.name !== SYNC_ALARM) return;
   syncNow().then((synced) => synced && afterSync()).catch(() => {});
+  syncCloud().then((synced) => synced && afterSync()).catch(() => {});
   visitDays().then(forgetOldVisits).catch(() => {});
 });
 

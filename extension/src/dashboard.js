@@ -14,6 +14,7 @@ import {
   startDropboxSync,
   syncNow,
 } from './sync.js';
+import { cloudConfigured, cloudStatus, finishCloudRedirect, signInWithGoogle, signOutCloud, startCloudSync, syncCloud } from './cloud.js';
 import { fillDetails } from './fill.js';
 import { cutout } from './cutout.js';
 import { parseQuery } from './search.js';
@@ -325,6 +326,9 @@ $('delete-list').addEventListener('click', deleteCurrentList);
 $('check-prices').addEventListener('click', checkPrices);
 $('add-item').addEventListener('click', addByLink);
 $('dropbox-main').addEventListener('click', dropboxMain);
+$('cloud-main').addEventListener('click', cloudMain);
+$('cloud-sync').addEventListener('click', () => runCloudSync(true));
+$('cloud-signout').addEventListener('click', signOutOfCloud);
 $('help-open').addEventListener('click', () => $('help-dialog').showModal());
 $('features-open').addEventListener('click', () => $('features-dialog').showModal());
 $('dropbox-manage').addEventListener('click', () => connectToDropbox(true));
@@ -368,6 +372,7 @@ $('backup-stop').addEventListener('click', stopBackup);
 $('menu-toggle').addEventListener('click', () => {
   if (!$('backup-menu').hidden) refreshBackup();
   refreshDropbox();
+  refreshCloud();
   $('settings-dialog').showModal();
   // The dialog itself, not its first button: a focused × shows its tooltip on phones.
   $('settings-dialog').focus();
@@ -655,13 +660,29 @@ finishDropboxRedirect()
   .catch(() => toast('Dropbox sign-in did not finish. Try again from the settings menu.'))
   .finally(() => runSync(false));
 document.addEventListener('visibilitychange', () => {
-  if (document.visibilityState === 'visible') runSync(false);
+  if (document.visibilityState === 'visible') {
+    runSync(false);
+    runCloudSync(false);
+  }
 });
 // And regularly while the page is in view, so links shared from the iPhone show up by themselves.
 setInterval(() => {
   if (document.visibilityState === 'visible' && !dropboxBusy) runSync(false);
+  if (document.visibilityState === 'visible' && !cloudBusy) runCloudSync(false);
 }, SYNC_EVERY_MS);
 if (WEB) startDropboxSync(afterSync);
+
+// The account (cloud.js), the same way: finish a Google sign-in the web app came back from,
+// then sync.
+$('cloud-menu').hidden = !cloudConfigured();
+finishCloudRedirect()
+  .then((signedIn) => signedIn && toast('Signed in. Your items now sync with your account.'))
+  .catch((error) => {
+    console.error(error);
+    toast('Google sign-in did not finish. Try again from the settings menu.');
+  })
+  .finally(() => runCloudSync(false));
+if (WEB) startCloudSync(afterSync);
 
 // Bare links (shared from the iPhone) get their details; then the picture copies follow.
 async function afterSync() {
@@ -2702,6 +2723,58 @@ async function disconnectFromDropbox() {
   await disconnectDropbox();
   await refreshDropbox();
   toast('Dropbox sync stopped. shopmarks.json stays in your Dropbox.');
+}
+
+// Account (Google sign-in, cloud.js)
+
+let cloudBusy = false;
+
+async function refreshCloud() {
+  if (!cloudConfigured()) return;
+  const status = await cloudStatus();
+  const on = status.state === 'on';
+  if (cloudBusy) setStatus('cloud', 'busy', 'Syncing…', 'Syncing with your account');
+  else if (!on) setStatus('cloud', 'off', 'Sign in with Google', 'Sign in with Google to keep your items in sync on every device');
+  else if (status.failed) setStatus('cloud', 'error', 'Last sync failed · click to retry', 'Try syncing with your account again');
+  else setStatus('cloud', 'on', `${status.name} · ${status.lastSync ? `synced ${ago(status.lastSync)}` : 'not synced yet'}`, `Signed in as ${status.email || status.name}. Sync now`);
+  $('cloud-more').hidden = !on;
+}
+
+// The row's own click: sync now when signed in, otherwise sign in.
+async function cloudMain() {
+  if ((await cloudStatus()).state === 'on') return runCloudSync(true);
+  try {
+    await signInWithGoogle(); // The web app leaves the page here and comes back signed in.
+    toast('Signed in. Your items now sync with your account.');
+    await runCloudSync(false);
+  } catch (error) {
+    console.error(error);
+    // Closing Google's window also ends up here.
+    toast('Google sign-in did not finish. Try again.');
+  }
+}
+
+async function runCloudSync(announce) {
+  if (!cloudConfigured()) return;
+  cloudBusy = true;
+  await refreshCloud();
+  try {
+    const synced = await syncCloud();
+    if (synced && announce) toast('Synced with your account.');
+    if (synced) afterSync();
+  } catch (error) {
+    console.error(error);
+    if (announce) toast('Sync with your account failed. Check the connection and try again.');
+  } finally {
+    cloudBusy = false;
+  }
+  await refreshCloud();
+}
+
+async function signOutOfCloud() {
+  await signOutCloud();
+  await refreshCloud();
+  toast('Signed out. Your items stay on this device and in your account.');
 }
 
 // `action` adds a button to the toast (Undo) that runs `run`.
